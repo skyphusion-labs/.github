@@ -1,0 +1,114 @@
+name: approval-at-head-retrigger-run-reusable
+
+# fleet-chezmoi#2816. ORG-WIDE REUSABLE, the WRITE half of approval-at-head's retrigger.
+# A review on a FORK PR gets a read-only token, so approval-at-head-retrigger.yml can
+# no longer re-run the gate itself. It is now a signal only (permissions: {}, one
+# trivial job). THIS workflow does every re-run, fork and same-repo, from a caller
+# on workflow_run, which runs the DEFAULT-branch file in the base repo with a write
+# token that a fork PR cannot edit:
+#
+#   on:
+#     workflow_run:
+#       workflows: [approval-at-head-retrigger]
+#       types: [completed]
+#   permissions: {}
+#   jobs:
+#     retrigger:
+#       permissions:
+#         contents: read
+#         actions: write
+#       uses: skyphusion-labs/.github/.github/workflows/approval-at-head-retrigger-run-reusable.yml@<sha>
+#       with:
+#         run_id: ${{ github.event.workflow_run.id }}
+#         head_sha: ${{ github.event.workflow_run.head_sha }}
+#
+# THE PRIVILEGED JOB: no checkout, no artifact download, no cache, no PR code. Every
+# event value reaches the shell through env:, never through an expression inside run:.
+# The payload is NOT trusted for identity (a fork PR's review run reports the base
+# repo as head_repository and an empty pull_requests, and the workflow named in
+# `workflows:` matches by NAME, so a fork PR can add its own workflow with that
+# name). So the step below re-reads the upstream run by id from the API and REFUSES
+# unless all of these hold:
+#   * run id is digits only, head sha is 40 lowercase hex
+#   * the run's event is pull_request_review
+#   * the run's workflow path is .github/workflows/approval-at-head-retrigger.yml
+#   * the run's head_sha is the input head_sha
+#   * the run's conclusion is not action_required
+#   * the run's actor has admin, maintain or write on THIS repo (one re-run per
+#     review from a person who can write; GitHub caps a run at 50 re-runs, so a
+#     stranger must not be able to spend that budget). Review STATE is not
+#     filtered: a dismissal and a CHANGES_REQUESTED must still re-judge.
+# A REFUSED run exits 0 with a notice and no re-run. An API failure exits 2 (red).
+# The re-run itself is the composite action in --retrigger mode: it finds the
+# pull_request run of the gate for the head IN THE BASE REPO and re-runs it, a new
+# attempt in the SAME check suite. This workflow never judges and never produces an
+# `approval-at-head / gate` context.
+on:
+  workflow_call:
+    inputs:
+      run_id:
+        description: "the id of the approval-at-head-retrigger run that completed"
+        required: true
+        type: string
+      head_sha:
+        description: "the FULL 40-char head sha of that run"
+        required: true
+        type: string
+      gate_workflow:
+        description: "the caller repo's gate workflow file name"
+        required: false
+        type: string
+        default: approval-at-head.yml
+
+permissions: {}
+
+jobs:
+  retrigger:
+    name: retrigger
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: validate the upstream review run from the API
+        id: validate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+        run: |
+          set -euo pipefail
+          refuse() { echo "::notice::REFUSED, no re-run: $*"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run id is not digits"; exit 2; }
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head sha is not 40 lowercase hex"; exit 2; }
+          run_json="$(gh api "repos/$REPO/actions/runs/$RUN_ID")"
+          event="$(jq -r '.event // ""' <<<"$run_json")"
+          path="$(jq -r '.path // ""' <<<"$run_json")"
+          run_sha="$(jq -r '.head_sha // ""' <<<"$run_json")"
+          conclusion="$(jq -r '.conclusion // ""' <<<"$run_json")"
+          actor="$(jq -r '.actor.login // ""' <<<"$run_json")"
+          echo "upstream run $RUN_ID event=$event path=$path conclusion=$conclusion actor=$actor"
+          [[ "$event" == "pull_request_review" ]] || refuse "upstream event is not pull_request_review"
+          [[ "$path" == ".github/workflows/approval-at-head-retrigger.yml" ]] || refuse "upstream workflow path is not the retrigger signal file"
+          [[ "$run_sha" == "$HEAD_SHA" ]] || refuse "upstream head sha does not match the input"
+          [[ "$conclusion" != "action_required" ]] || refuse "upstream conclusion is action_required"
+          [[ "$actor" =~ ^[A-Za-z0-9][A-Za-z0-9-]*(\[bot\])?$ ]] || refuse "upstream actor login is not a plain login"
+          role="$(gh api "repos/$REPO/collaborators/$actor/permission" --jq '.role_name')"
+          echo "actor $actor has role $role on $REPO"
+          case "$role" in
+            admin|maintain|write) ;;
+            *) refuse "actor $actor has role $role, not admin, maintain or write" ;;
+          esac
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      # Exit 0 re-run requested, 2 could not (no run, never finished, refused).
+      - name: re-run the pull_request suite run for this head
+        if: steps.validate.outputs.ok == 'true'
+        uses: skyphusion-labs/.github/.github/actions/approval-at-head@e4223a9c244ee772957f792fe513faf8d623e4d2 # .github#60
+        with:
+          mode: retrigger
+          head-sha: ${{ inputs.head_sha }}
+          gate-workflow: ${{ inputs.gate_workflow }}
