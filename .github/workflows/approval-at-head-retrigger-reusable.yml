@@ -17,9 +17,13 @@ name: approval-at-head-retrigger-reusable
 # fleet-chezmoi#2626). The composite action is pinned at a LITERAL sha, as in
 # approval-at-head-reusable.yml.
 #
-# This job's check is NOT a required context. If it fails the gate stays red, the
-# safe side. Known red-side case: a fork PR's review event gets a read-only token,
-# the re-run is refused, and a maintainer re-runs the gate by hand.
+# SUPERSEDED for new callers by approval-at-head-retrigger-run-reusable.yml
+# (fleet-chezmoi#2816): a fork PR review event gets a read-only token, so this
+# workflow cannot re-run on a fork. Callers on the new shape keep
+# approval-at-head-retrigger.yml as a signal only and do not call this file.
+#
+# This job check is NOT a required context. If it fails the gate stays red, the
+# safe side.
 on:
   workflow_call:
     inputs:
