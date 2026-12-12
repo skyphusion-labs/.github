@@ -96,7 +96,16 @@ jobs:
           [[ "$run_sha" == "$HEAD_SHA" ]] || refuse "upstream head sha does not match the input"
           [[ "$conclusion" != "action_required" ]] || refuse "upstream conclusion is action_required"
           [[ "$actor" =~ ^[A-Za-z0-9][A-Za-z0-9-]*(\[bot\])?$ ]] || refuse "upstream actor login is not a plain login"
-          role="$(gh api "repos/$REPO/collaborators/$actor/permission" --jq '.role_name')"
+          # A non-collaborator can answer 404 (a bot, a deleted user), which is a REFUSAL
+          # (exit 0), not an error. Any other failure is COULD NOT MEASURE (exit 2).
+          if ! perm_out="$(gh api "repos/$REPO/collaborators/$actor/permission" --jq '.role_name' 2>&1)"; then
+            if grep -q 'HTTP 404' <<<"$perm_out"; then
+              refuse "actor $actor is not a collaborator (HTTP 404)"
+            fi
+            echo "::error::collaborator permission call failed: $perm_out"
+            exit 2
+          fi
+          role="$perm_out"
           echo "actor $actor has role $role on $REPO"
           case "$role" in
             admin|maintain|write) ;;
