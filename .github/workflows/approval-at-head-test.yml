@@ -32,12 +32,22 @@ jobs:
           python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
             .github/actions/approval-at-head/approval-at-head.py
           bash -n .github/scripts/tests/approval-at-head.test.sh
+          bash -n .github/scripts/tests/approval-at-head-reusable.test.sh
 
       - name: self-test the approval-at-head script
         run: |
           set -euo pipefail
           bash .github/scripts/tests/approval-at-head.test.sh \
             | tee "$RUNNER_TEMP/approval-at-head.out"
+
+      # .github#77 (TM-MQ1219): the org reusable's shape (one job, no needs/if, permissions,
+      # judge pin, timeout) and its route, prpath, parse and verify blocks, cut out of the
+      # real file and run with a stub gh. Green and red cases in one run.
+      - name: self-test the approval-at-head reusable workflow
+        run: |
+          set -euo pipefail
+          bash .github/scripts/tests/approval-at-head-reusable.test.sh \
+            | tee "$RUNNER_TEMP/approval-at-head-reusable.out"
 
       # Wiring smoke for action.yml itself: the composite must reach the script and
       # pass its exit status through. A short sha is refused by the script before any
@@ -88,3 +98,23 @@ jobs:
           fi
           echo "floor OK: the approval-at-head suite ran to completion."
           grep -E '^(cases_run|assertions)=' "$f"
+
+      - name: floor -- prove the reusable suite RAN
+        if: always()
+        run: |
+          set -euo pipefail
+          f="$RUNNER_TEMP/approval-at-head-reusable.out"
+          if [ ! -s "$f" ]; then
+            echo "::error::the reusable suite produced NO output. Silence is not a pass."
+            exit 1
+          fi
+          if ! grep -q '^assertions=' "$f"; then
+            echo "::error::the reusable suite emitted no assertion count."
+            exit 1
+          fi
+          if ! grep -q 'approval-at-head-reusable self-test: OK' "$f"; then
+            echo "::error::the reusable suite did not print its completion line."
+            exit 1
+          fi
+          echo "floor OK: the reusable suite ran to completion."
+          grep -E '^assertions=' "$f"
