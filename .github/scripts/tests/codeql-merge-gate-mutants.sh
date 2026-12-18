@@ -27,7 +27,7 @@ trap 'rm -rf "$T"' EXIT
 
 # EXPECTED is the exact mutant count. A deleted mutant is red, not a smaller green. The
 # workflow floor holds the same number; change both when a mutant is added.
-EXPECTED=25
+EXPECTED=27
 TOTAL=0; KILLED=0; STAYED=0
 
 run_suite() { CMG_CHECKER="$1" CMG_FAILFAST=1 bash "$SUITE" > "$2" 2>&1; }
@@ -96,6 +96,9 @@ mutant main-requires-one-state  'and a["most_recent_instance"]["state"] == "open
 mutant main-stop-unconditional  'lambda rows: all(main_rows_for(rows, key, lg) for lg in cfg["langs"])' 'lambda rows: True'
 mutant main-stop-any-language   'lambda rows: all(main_rows_for(rows, key, lg) for lg in cfg["langs"])' 'lambda rows: any(main_rows_for(rows, key, lg) for lg in cfg["langs"])'
 mutant main-stop-never          'if done(items):' 'if False:'
+# S6: the judged-ref analyses stop
+mutant judged-stop-unconditional 'lambda rows: all(judged_has(rows, ref, sha, lg) for lg in cfg["langs"])' 'lambda rows: True'
+mutant judged-stop-any-language  'lambda rows: all(judged_has(rows, ref, sha, lg) for lg in cfg["langs"])' 'lambda rows: any(judged_has(rows, ref, sha, lg) for lg in cfg["langs"])'
 # S2: guards that had cases but no mutant
 mutant analysis-ref-unchecked   'row["ref"] == ref' 'True'
 mutant analysis-error-unchecked 'and row["error"] == ""

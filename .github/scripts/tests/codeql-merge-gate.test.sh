@@ -119,6 +119,8 @@ done
 # B1: the stop is real: page 1 held every language, so page 2 was never asked for
 if grep -q 'page=2' "$SCRATCH/main-analyses-stop-early/requests.log"; then bad "main-analyses-stop-early: page 2 was requested after every language was found"; else ok; fi
 if [ "$(grep -c 'ref=refs/heads/main&tool_name=CodeQL&per_page=100$' "$SCRATCH/main-analyses-stop-early/requests.log")" = 1 ]; then ok; else bad "main-analyses-stop-early: the main analyses page 1 was not read exactly once"; fi
+if grep -q 'page=2' "$SCRATCH/analyses-stop-early/requests.log"; then bad "analyses-stop-early: page 2 was requested after every language was found"; else ok; fi
+if grep -q 'page=2' "$SCRATCH/analyses-language-nowhere/requests.log"; then ok; else bad "analyses-language-nowhere: page 2 was never requested"; fi
 # the alert reads stay complete: a short read of the judged ref is a pass path
 if grep -q 'page=2' "$SCRATCH/alerts-page2-new/requests.log"; then ok; else bad "alerts-page2-new: the alerts read stopped early"; fi
 if [ "$(grep -c 'page=' "$SCRATCH/page-cap/requests.log")"  -le 52 ]; then ok; else bad "page-cap: more pages read than the cap allows"; fi
@@ -126,7 +128,7 @@ if [ "$(grep -c 'page=' "$SCRATCH/page-cap/requests.log")"  -le 52 ]; then ok; e
 # ---- the floors: green, finding and could-not-measure each ran many times ---------------
 [ "$GREEN" -ge 15 ] && ok || bad "only $GREEN green cases"
 [ "$FIND" -ge 20 ] && ok || bad "only $FIND finding cases"
-[ "$CNM" -ge 60 ] && ok || bad "only $CNM could-not-measure cases"
+[ "$CNM" -ge 65 ] && ok || bad "only $CNM could-not-measure cases"
 
 # ---- a fixture the table defines but this suite did not run is not a test ---------------
 n_defined="$(python3 "$FX" cases | wc -l | tr -d ' ')"

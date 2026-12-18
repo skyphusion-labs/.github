@@ -99,6 +99,14 @@ case("main-analyses-paginated", 0, PASS,
      pages={"man": [[main_an("go")], [main_an("javascript-typescript")]]})
 case("main-analyses-stop-early", 0, PASS,
      pages={"man": [[main_an("go"), main_an("javascript-typescript")]] + [[]] * 59})
+# S6: the judged-ref analyses read stops the same way (it is main's own list on a push to main)
+case("analyses-stop-early", 0, PASS,
+     pages={"an": [[an("go"), an("javascript-typescript")]] + [[]] * 59})
+case("analyses-language-nowhere", 2, CNM, "E_NO_ANALYSIS",
+     pages={"an": [[an("go")], [an("go", sha=OLD)], []]})
+case("analyses-cap-language-missing", 2, CNM, "E_PAGES", chain={"an": 52})
+case("analyses-failed-page-before-stop", 2, CNM, "E_HTTP",
+     pages={"an": [[an("go")], [an("javascript-typescript")]]}, fail_page2="an")
 case("main-analyses-language-nowhere", 2, CNM, "E_MAIN_NO_ANALYSIS",
      pages={"man": [[main_an("go")], [main_an("go", sha=OLD)], []]})
 case("main-analyses-cap-language-missing", 2, CNM, "E_PAGES", chain={"man": 52})
