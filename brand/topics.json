@@ -955,26 +955,26 @@
     "repo": "pagefeather",
     "family": "pagefeather",
     "topics": [
+      "azion",
+      "bunny-net",
       "cloudflare",
-      "cloudflare-d1",
-      "cloudflare-r2",
       "cloudflare-workers",
-      "docker",
-      "durable-objects",
-      "gpl",
-      "hyperdrive",
-      "litestream",
+      "deno",
+      "edge-computing",
+      "gcore-fastedge",
+      "infrastructure-as-code",
+      "multi-edge",
       "mysql",
-      "pagefeather",
-      "php",
       "php-wasm",
+      "self-hosted",
       "serverless",
       "sqlite",
-      "terraform",
+      "wasi",
+      "wasmer",
       "webassembly",
       "woocommerce",
       "wordpress",
-      "workers-for-platforms"
+      "wordpress-hosting"
     ]
   },
   {
@@ -983,11 +983,11 @@
     "family": "pagefeather",
     "topics": [
       "cloudflare-workers",
+      "edge-computing",
       "landing-page",
+      "multi-edge",
       "open-source",
       "pagefeather",
-      "promotional-site",
-      "static-site",
       "woocommerce",
       "wordpress"
     ]

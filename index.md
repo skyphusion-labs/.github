@@ -3,10 +3,10 @@
 # (site.title already carries the full product line).
 title: Home
 description: >-
-  Skyphusion Labs builds free, open source software that is not for sale: the
-  Vivijure AI film studio (v1.0), Pagefeather WordPress on Cloudflare,
-  Postern mailbox for agents (v1.4), Prism multimodal AI with public BYOK,
-  Hollow Grid, security-audit, and more. Founded by Conrad Rockenhaus.
+  Skyphusion Labs builds open source software you run yourself. Flagship:
+  Pagefeather, WordPress and WooCommerce on Cloudflare Workers in your own
+  account (GPL-2.0-or-later, pre-alpha, no hosted service). Also the Vivijure
+  AI film studio (v1.0), Postern, Prism, Hollow Grid, security-audit, and more.
 ---
 
 {% include_relative profile/README.md %}

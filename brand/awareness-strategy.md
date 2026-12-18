@@ -12,6 +12,33 @@ below. And no upvote solicitation or coordinated voting, ever: HN bans vote mani
 than it dings AI-taint, so asking anyone (crew, friends, alt accounts) to upvote is the bigger
 ban risk and is off the table.
 
+## Primary product: Pagefeather (flagship, since 2026-12-18)
+
+Pagefeather is the primary product for every channel below. Vivijure stays active and listed,
+below it. Copy rules for Pagefeather (each claim maps to the pagefeather README or docs on `main`):
+
+- **Status:** pre-alpha. Latest release v0.5.0. Never "stable", "GA", or "production-ready".
+- **Platforms:** Cloudflare Workers is the only Supported platform. Bunny.net and Azion are Preview.
+  Wasmer Edge, Gcore FastEdge, and local Deno are Research.
+- **No hosted service.** No sign-up, trial, or "managed" wording. You pay your own platform,
+  database, and domain bills.
+- **Limits:** WooCommerce does not work on Workers Free (pagefeather#2178). Link
+  `docs/guide/limits.md` next to any capability claim.
+- **Licence:** GPL-2.0-or-later. Say it. Do not write one blanket licence for the org.
+- **Marks:** name WordPress, WooCommerce, and Cloudflare only to describe compatibility. Carry the
+  non-affiliation line from `profile/README.md`.
+
+**Primary keyword set** (search intent first, product name second):
+
+1. WordPress on Cloudflare
+2. WooCommerce on Cloudflare Workers
+3. WordPress edge hosting in your own account
+4. WordPress on WebAssembly (PHP as WebAssembly)
+5. Multi-edge WordPress framework
+
+Live GitHub topics for the repo are in `topics.json` (the drift gate checks them). Product site:
+pagefeather.dev. Install path: `npx pagefeather` (see `distribution.md`).
+
 ## A. Awareness channels, ranked
 
 | # | Channel | Audience fit | Effort | Reach | Risk | Call |
@@ -34,8 +61,8 @@ Why this ordering: 1-5 are all zero-or-near-zero marginal cost, match search int
 products actually answer, and leave durable artifacts (threads, backlinks, listings) instead of
 feed exhaust. Everything ranked LATER has a named gate so it re-enters on evidence, not vibes.
 
-The MCP-registry row deserves emphasis: `search-mcp`, `postern` (agent mailboxes), and
-`crew-bus` are genuinely differentiated MCP servers, MCP directories are young and thin, and
+The MCP-registry row deserves emphasis: `search-mcp`, and `postern` (agent mailboxes)
+are genuinely differentiated MCP servers, MCP directories are young and thin, and
 early listings compound. Cheapest high-fit reach on this table.
 
 The awesome-list row (3) carries one etiquette caveat: some lists gate on project age and
@@ -73,11 +100,11 @@ additions:
 
 | Search intent | Product | Artifact |
 |---------------|---------|----------|
+| "WordPress on Cloudflare", "WooCommerce on Cloudflare Workers", "WordPress edge hosting" | pagefeather (flagship) | install walkthrough from `docs/guide/start-here.md`, with the limits stated next to it; directory listings |
 | "self-hosted email for AI agents", "agent mailbox MCP" | postern | comparison post + MCP-registry listing |
 | "replace Google Programmable Search with your own index" | search-mcp | "replace X with Y you own" post |
 | "AI film pipeline self-hosted", "SDXL video RunPod" | vivijure | pipeline writeup + demo page |
 | "Discord AI bot Cloudflare Workers AI" | SidVicious_exe | npm README + post (pairs with SidVicious_exe#39 npm publish) |
-| "multi-agent coordination bus", "AI crew coordination MCP" | crew-bus | the research-paper angle; post |
 | "self-host SearXNG behind Cloudflare Access" | fleet runbooks | infra post on skyphusion.net |
 | "AI players for MUDs" | mud-bots / hollow | post + itch-adjacent communities |
 
@@ -105,7 +132,7 @@ leads with the PROBLEM sentence, not the product name.
 - Conrad: create/reserve accounts (LinkedIn, Bluesky w/ domain handle, fosstodon, Reddit,
   YouTube, HF). Crew: bios/link kit prepared.
 - Crew: awesome-list + directory PRs (awesome-selfhosted: postern; awesome-cloudflare: prism +
-  postern; MCP registries: search-mcp, crew-bus, postern) -- each needs the target repo README
+  postern; MCP registries: search-mcp, postern) -- each needs the target repo README
   to be adopter-grade first; fold into the per-repo audit lanes.
 - Crew: dev.to canonical syndication wired for skyphusion.net; `llms.txt` + JSON-LD shipped;
   Search Console verified.

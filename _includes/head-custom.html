@@ -81,6 +81,30 @@
   }
 </style>
 
+<!-- Pagefeather (the flagship) structured data. Every field maps to the
+     pagefeather README on main. No rating, review, or user-count fields. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Pagefeather",
+  "url": "https://pagefeather.dev",
+  "applicationCategory": "DeveloperApplication",
+  "description": "Pagefeather is a multi-edge framework for WordPress and WooCommerce, in your own accounts. Cloudflare Workers is the supported platform. Pre-alpha. There is no hosted Pagefeather service.",
+  "softwareVersion": "0.5.0",
+  "license": "https://spdx.org/licenses/GPL-2.0-or-later.html",
+  "isAccessibleForFree": true,
+  "sameAs": [
+    "https://github.com/skyphusion-labs/pagefeather"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Skyphusion Labs",
+    "url": "https://skyphusion.org"
+  }
+}
+</script>
+
 <!-- Organization structured data: tie Skyphusion Labs to skyphusion.org, the
      skyphusion-labs GitHub org, Conrad Rockenhaus, his blog (skyphusion.net),
      and his GitHub page (github.skyphusion.net). -->
@@ -91,7 +115,7 @@
   "name": "Skyphusion Labs",
   "url": "https://skyphusion.org",
   "email": "conrad@skyphusion.org",
-  "description": "Skyphusion Labs builds free, open source software that is not for sale: the Vivijure AI film studio, Pagefeather WordPress on Cloudflare, Prism, Postern, The Hollow Grid, Common Thread, and more. Free use forever, made with love, developed in the open.",
+  "description": "Skyphusion Labs builds open source software you run yourself. Flagship: Pagefeather, WordPress and WooCommerce on Cloudflare Workers in your own account (GPL-2.0-or-later, pre-alpha). Also the Vivijure AI film studio, Postern, Prism, The Hollow Grid, Common Thread, and more. Developed in the open.",
   "sameAs": [
     "https://github.com/skyphusion-labs",
     "https://github.skyphusion.org",
@@ -99,8 +123,8 @@
     "https://skyphusion.net",
     "https://x.com/rockrockenhaus",
     "https://www.linkedin.com/in/skyphusion/",
-    "https://vivijure.dev",
-    "https://pagefeather.dev"
+    "https://pagefeather.dev",
+    "https://vivijure.dev"
   ],
   "founder": {
     "@type": "Person",

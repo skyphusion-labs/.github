@@ -8,6 +8,7 @@ Create the [`@skyphusion` npm organization](https://www.npmjs.com/org/create) an
 
 | Package | Repo | Install | Published contents |
 | --- | --- | --- | --- |
+| [`pagefeather`](https://www.npmjs.com/package/pagefeather) (the flagship; unscoped, GPL-2.0-or-later) | [pagefeather](https://github.com/skyphusion-labs/pagefeather) | `npx pagefeather@<version> worker add --kind a` | The `pagefeather` CLI that installs a site in your own Cloudflare account. Latest 0.5.0 (pre-alpha). Published by the repo's `npm-publish.yml`. |
 | [`@skyphusion/search-mcp`](https://www.npmjs.com/package/@skyphusion/search-mcp) | [search-mcp](https://github.com/skyphusion-labs/search-mcp) | `npm install @skyphusion/search-mcp` | Corpus sync CLIs (`search-mcp-sync`, `search-mcp-sync-run`), ask-widget assets |
 | [`@skyphusion/hollow-grid-bot`](https://www.npmjs.com/package/@skyphusion/hollow-grid-bot) | [mud-bots](https://github.com/skyphusion-labs/mud-bots) | `npm install @skyphusion/hollow-grid-bot` | Hollow Grid AI player (`hollow-grid-bot` bin) |
 | [`@skyphusion/sidvicious-exe`](https://www.npmjs.com/package/@skyphusion/sidvicious-exe) | [SidVicious_exe](https://github.com/skyphusion-labs/SidVicious_exe) | `npx @skyphusion/sidvicious-exe` | Discord roadie (`sidvicious` bin); search-worker stays deploy-from-git |
@@ -34,7 +35,7 @@ GPU modules, bots, and fleet services publish to **`ghcr.io/skyphusion-labs/<ima
 
 ## Not on npm/PyPI (deploy from git)
 
-Cloudflare Workers and full stacks (vivijure, postern worker, the-hollow-grid, common-thread monorepo) deploy from a clone via `wrangler` / project runbooks. Use the repo README and `docs/DEPLOY.md`; npm/PyPI only cover CLI/library slices where that helps adopters (common-thread's offline verifier is the exception; the AGPL Worker is not on npm).
+Cloudflare Workers and full stacks (pagefeather sites other than the CLI above, vivijure, postern worker, the-hollow-grid, common-thread monorepo) deploy from a clone via `wrangler` / project runbooks. Use the repo README and `docs/DEPLOY.md`; npm/PyPI only cover CLI/library slices where that helps adopters (common-thread's offline verifier is the exception; the AGPL Worker is not on npm).
 
 ## Adding a new channel
 
