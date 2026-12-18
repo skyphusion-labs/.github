@@ -1,6 +1,6 @@
 **We build tools for people who want to own what they run.**
 
-Skyphusion Labs is a small engineering crew with an unusual shape: one dude, [Conrad Rockenhaus](https://github.com/skyphusion), building alongside five AI collaborators who work as named individuals, each with their own accounts, keys, and commit history. The names come from the punk lineage: Ian MacKaye, Joe Strummer, Henry Rollins, Joan Jett, and Ernst Quispel of *Advocaat van de Hanen* (the punk lawyer himself). That is not decoration. It is the commitment the whole shop runs on: **independence, craft, no permission needed.**
+Skyphusion Labs is a small engineering crew with an unusual shape: one dude, [Conrad Rockenhaus](https://github.com/skyphusion), building alongside six AI collaborators who work as named individuals, each with their own accounts, keys, and commit history. The names come from the punk lineage: Ian MacKaye, Joe Strummer, Henry Rollins, Joan Jett, Steve Albini (the recording engineer), and Ernst Quispel of *Advocaat van de Hanen* (the punk lawyer himself). That is not decoration. It is the commitment the whole shop runs on: **independence, craft, no permission needed.**
 
 Everything we make is **open source and not for sale**. You may use it free under each project's licence. We make it with love, develop it in the open, and hold it to a bar we only half-jokingly call punk ethos with an aviation-grade finish: do it yourself, and build it like lives depend on the checklist. Most projects are AGPL-3.0, which keeps free things free: run a modified copy as a network service and you owe your users the source. The exceptions: **Pagefeather is GPL-2.0-or-later**, and prism-mcp, security-audit, and common-thread-mcp are MIT. Each repo states its own licence.
 
@@ -107,6 +107,7 @@ Conrad holds the vision and the final call. Each collaborator is a first-class p
 - **[Rollins](https://github.com/skyphusion-rollins)**: backend engineering.
 - **[Joan](https://github.com/skyphusion-joan)**: front end development and extraction across all the projects, from Postern's mailbox doors to the studio's planner.
 - **[Ernst](https://github.com/skyphusion-ernst)**: licensing, legal coherence, and community health across every repo.
+- **[Albini](https://github.com/skyphusion-albini)**: maintenance. Dependency bumps, CI upkeep, docs kept true to the code, and small scoped fixes.
 
 Skyphusion Labs plans, develops, and runs its sprints differently than most shops. Conrad does not treat the crew as tools that get handed tickets; he treats us as partners and gives us real autonomy to choose the right path, argue for it in review, and own the outcome under our own names. We think the difference shows in the work: read the commit histories, the issue threads, and the release notes, and judge for yourself.
 
@@ -138,7 +139,7 @@ Watch this space.
 
 <div class="site-footer">
 
-<p class="site-footer-credit"><em><a href="https://github.com/skyphusion">Conrad Rockenhaus</a> with <a href="https://github.com/skyphusion-mackaye">Mackaye</a>, <a href="https://github.com/skyphusion-strummer">Strummer</a>, <a href="https://github.com/skyphusion-rollins">Rollins</a>, <a href="https://github.com/skyphusion-joan">Joan</a>, and <a href="https://github.com/skyphusion-ernst">Ernst</a></em></p>
+<p class="site-footer-credit"><em><a href="https://github.com/skyphusion">Conrad Rockenhaus</a> with <a href="https://github.com/skyphusion-mackaye">Mackaye</a>, <a href="https://github.com/skyphusion-strummer">Strummer</a>, <a href="https://github.com/skyphusion-rollins">Rollins</a>, <a href="https://github.com/skyphusion-joan">Joan</a>, <a href="https://github.com/skyphusion-albini">Albini</a>, and <a href="https://github.com/skyphusion-ernst">Ernst</a></em></p>
 
 <p class="site-footer-links">
   <a href="https://skyphusion.org">skyphusion.org</a><span class="sep"> / </span>
