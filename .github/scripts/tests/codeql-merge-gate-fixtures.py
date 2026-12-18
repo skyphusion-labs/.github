@@ -94,8 +94,19 @@ case("fixed-alert", 0, PASS, data={"al": [alert(6, state="fixed", mri="fixed")]}
 case("baseline-lag", 0, PASS, env={"CMG_BASE_SHA": OLD}, has=["BASELINE_LAG go,javascript-typescript"])
 case("no-base-sha", 0, PASS, env={"CMG_BASE_SHA": ""}, has=["not measured"])
 case("analyses-paginated", 0, PASS, data={"an": None}, pages={"an": [[an("go")], [an("javascript-typescript")]]})
+# B1: the main analyses read stops when every language has a row; it never needs the end
 case("main-analyses-paginated", 0, PASS,
      pages={"man": [[main_an("go")], [main_an("javascript-typescript")]]})
+case("main-analyses-stop-early", 0, PASS,
+     pages={"man": [[main_an("go"), main_an("javascript-typescript")]] + [[]] * 59})
+case("main-analyses-language-nowhere", 2, CNM, "E_MAIN_NO_ANALYSIS",
+     pages={"man": [[main_an("go")], [main_an("go", sha=OLD)], []]})
+case("main-analyses-cap-language-missing", 2, CNM, "E_PAGES", chain={"man": 52})
+case("main-analyses-failed-page-before-stop", 2, CNM, "E_HTTP",
+     pages={"man": [[main_an("go")], [main_an("javascript-typescript")]]}, fail_page2="man")
+case("redirect-not-followed", 2, CNM, "E_HTTP", redirect={"an": "/redirected"})
+case("bot-dismissed-but-open-on-main", 0, PASS,
+     data={"al": [alert(40, state="dismissed", mri="dismissed", by=BOT)], "mal": [alert(40)]})
 case("main-alerts-paginated", 0, PASS, data={"al": [alert(3)]}, pages={"mal": [[alert(9)], [alert(3)]]})
 q_ref = {"CMG_EVENT": "merge_group", "CMG_REF": QUEUE, "CMG_PR": ""}
 case("merge-group-clean", 0, PASS, env=q_ref, data={"an": [an("go", ref=QUEUE), an("javascript-typescript", ref=QUEUE)]})
@@ -255,6 +266,9 @@ def mkcase(d, name):
         body = c["data"].get(key)
         if x.get("status", {}).get(key):
             routes[path] = {"status": x["status"][key], "body": {"message": "boom"}}
+        elif key in x.get("redirect", {}):
+            routes[path] = {"status": 302, "location": x["redirect"][key]}
+            routes[x["redirect"][key]] = {"body": [an("go"), an("javascript-typescript")]}
         elif key in x.get("raw", {}):
             routes[path] = {"raw": x["raw"][key]}
         elif key in x.get("pages", {}):
@@ -305,6 +319,10 @@ def serve(d, portfile):
             # The Link target comes from the route file or this server's own bound address,
             # never from request data (the Host header was py/http-response-splitting in the
             # approval-at-head fixture). CR/LF in a route value is refused.
+            if "location" in r:
+                if "\r" in r["location"] or "\n" in r["location"]:
+                    raise ValueError("fixture location carries CR or LF")
+                self.send_header("Location", r["location"])
             nxt = r.get("next_abs")
             if nxt is None and "next" in r:
                 nxt = f"http://127.0.0.1:{self.server.server_address[1]}{r['next']}"
@@ -336,7 +354,7 @@ def run(d, port, name, checker):
     env.setdefault("GITHUB_API_URL", f"http://127.0.0.1:{port}")
     if "GITHUB_API_URL" not in e:
         env["GITHUB_API_URL"] = f"http://127.0.0.1:{port}"
-    os.execvpe("python3", ["python3", checker], env)
+    os.execvpe("python3", ["python3", "-I", checker], env)
 
 
 if __name__ == "__main__":

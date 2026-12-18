@@ -25,6 +25,9 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 [ -f "$SRC" ] && [ -f "$SUITE" ] || { echo "COULD NOT MEASURE: script or suite missing" >&2; exit 2; }
 
+# EXPECTED is the exact mutant count. A deleted mutant is red, not a smaller green. The
+# workflow floor holds the same number; change both when a mutant is added.
+EXPECTED=25
 TOTAL=0; KILLED=0; STAYED=0
 
 run_suite() { CMG_CHECKER="$1" CMG_FAILFAST=1 bash "$SUITE" > "$2" 2>&1; }
@@ -89,7 +92,25 @@ mutant instance-state-ignored   'a["state"] == "open" or a["most_recent_instance
 mutant main-requires-one-state  'and a["most_recent_instance"]["state"] == "open"
         and a["most_recent_instance"].get' 'and a["most_recent_instance"].get'
 
+# B1: the main analyses stop (ernst review at 39a42d18)
+mutant main-stop-unconditional  'lambda rows: all(main_rows_for(rows, key, lg) for lg in cfg["langs"])' 'lambda rows: True'
+mutant main-stop-any-language   'lambda rows: all(main_rows_for(rows, key, lg) for lg in cfg["langs"])' 'lambda rows: any(main_rows_for(rows, key, lg) for lg in cfg["langs"])'
+mutant main-stop-never          'if done(items):' 'if False:'
+# S2: guards that had cases but no mutant
+mutant analysis-ref-unchecked   'row["ref"] == ref' 'True'
+mutant analysis-error-unchecked 'and row["error"] == ""
+                and row["category"] == cat):' 'and True
+                and row["category"] == cat):'
+mutant analysis-tool-unchecked  'and tool_is_codeql(row)
+                and row["error"]' 'and True
+                and row["error"]'
+mutant human-means-any-dict     'return isinstance(db, dict) and db.get("type") == "User"' 'return isinstance(db, dict)'
+mutant dismissal-ignores-main   'if a["state"] == "dismissed" and n not in main_open:' 'if a["state"] == "dismissed":'
+# S3: a redirect is an error, never followed
+mutant redirect-followed        'with OPENER.open(req, timeout=30) as resp:' 'with urllib.request.urlopen(req, timeout=30) as resp:'
+
 echo "mutants=$TOTAL killed=$KILLED stayed_green=$STAYED"
+if [ "$TOTAL" -ne "$EXPECTED" ]; then echo "codeql-merge-gate mutants: ran $TOTAL, expected exactly $EXPECTED"; exit 1; fi
 if [ "$STAYED" -ne 0 ] || [ "$KILLED" -ne "$TOTAL" ]; then
   echo "codeql-merge-gate mutants: $STAYED STAYED GREEN"
   exit 1

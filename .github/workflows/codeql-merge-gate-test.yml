@@ -136,8 +136,8 @@ jobs:
           fi
           total="$(sed -n 's/^mutants=\([0-9]*\) .*/\1/p' "$f")"
           killed="$(sed -n 's/^mutants=[0-9]* killed=\([0-9]*\) .*/\1/p' "$f")"
-          if [ "${total:-0}" -lt 15 ] || [ "$total" != "$killed" ]; then
-            echo "::error::expected at least 15 mutants all killed; total=$total killed=$killed."
+          if [ "${total:-0}" != 25 ] || [ "$total" != "$killed" ]; then
+            echo "::error::expected exactly 25 mutants all killed; total=$total killed=$killed."
             exit 1
           fi
           if ! grep -q 'codeql-merge-gate mutants: OK' "$f"; then

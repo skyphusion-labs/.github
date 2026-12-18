@@ -66,7 +66,7 @@ jobs:
       security-events: read
     steps:
       - name: the CodeQL analyses and alerts of this commit
-        uses: skyphusion-labs/.github/.github/actions/codeql-merge-gate@1daee81a53e35a90241e61def6eab830ba1ca138 # fleet-chezmoi#2921
+        uses: skyphusion-labs/.github/.github/actions/codeql-merge-gate@f873838d19530d3da070ed1d7db50d4b604d7a12 # fleet-chezmoi#2921
         with:
           languages: ${{ inputs.languages }}
           needs-result: ${{ inputs.needs-result }}
