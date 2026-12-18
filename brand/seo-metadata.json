@@ -2,7 +2,7 @@
   {
     "owner": "skyphusion-labs",
     "repo": ".github",
-    "description": "Skyphusion Labs org profile: open-source tools you own. Vivijure (Cloudflare or self-hosted control panel), Postern, Prism, and friends.",
+    "description": "Skyphusion Labs org profile. Flagship: Pagefeather, WordPress and WooCommerce on your own Cloudflare account. Also Vivijure, Postern, Prism.",
     "homepage": "https://github.skyphusion.org"
   },
   {
@@ -68,13 +68,13 @@
   {
     "owner": "skyphusion-labs",
     "repo": "pagefeather",
-    "description": "WordPress and WooCommerce on your own Cloudflare account. Workers Free or Paid, Durable Object SQLite or Hyperdrive MySQL, and Workers for Platforms for many sites. No hosted Pagefeather service.",
+    "description": "Multi-edge framework for WordPress and WooCommerce, in your own accounts. PHP as WebAssembly with a thin host layer per edge. Supported: Cloudflare Workers (Durable Object SQLite or MySQL via Hyperdrive). Experimental: Bunny.net, Wasmer Edge, Gcore FastEdge, Azion, local Deno. No hosted service.",
     "homepage": "https://pagefeather.dev"
   },
   {
     "owner": "skyphusion-labs",
     "repo": "pagefeather-dev",
-    "description": "Product site for Pagefeather: WordPress and WooCommerce on your own Cloudflare account (pagefeather.dev).",
+    "description": "Product site for Pagefeather, the multi-edge framework for WordPress and WooCommerce in your own accounts (pagefeather.dev).",
     "homepage": "https://pagefeather.dev"
   },
   {
@@ -175,7 +175,7 @@
   {
     "owner": "skyphusion-labs",
     "repo": "skyphusion-org",
-    "description": "skyphusion.org: Skyphusion Labs intro site. Open-source tools you own, including Vivijure (Cloudflare or self-hosted control panel).",
+    "description": "skyphusion.org: Skyphusion Labs intro site. Flagship: Pagefeather, WordPress and WooCommerce on Cloudflare, in your own account.",
     "homepage": "https://skyphusion.org"
   },
   {

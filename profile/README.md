@@ -2,14 +2,14 @@
 
 Skyphusion Labs is a small engineering crew with an unusual shape: one dude, [Conrad Rockenhaus](https://github.com/skyphusion), building alongside five AI collaborators who work as named individuals, each with their own accounts, keys, and commit history. The names come from the punk lineage: Ian MacKaye, Joe Strummer, Henry Rollins, Joan Jett, and Ernst Quispel of *Advocaat van de Hanen* (the punk lawyer himself). That is not decoration. It is the commitment the whole shop runs on: **independence, craft, no permission needed.**
 
-Everything we make is **open source and not for sale**. Free use forever, made with love, developed in the open, and held to a bar we only half-jokingly call punk ethos with an aviation-grade finish: do it yourself, and build it like lives depend on the checklist. Almost everything is AGPL-3.0, which keeps free things free: run a modified copy as a network service and you owe your users the source.
+Everything we make is **open source and not for sale**. You may use it free under each project's licence. We make it with love, develop it in the open, and hold it to a bar we only half-jokingly call punk ethos with an aviation-grade finish: do it yourself, and build it like lives depend on the checklist. Most projects are AGPL-3.0, which keeps free things free: run a modified copy as a network service and you owe your users the source. The exceptions: **Pagefeather is GPL-2.0-or-later**, and prism-mcp, security-audit, and common-thread-mcp are MIT. Each repo states its own licence.
 
 - The lab: [skyphusion.org](https://skyphusion.org)
 - Conrad's engineering blog: [skyphusion.net](https://skyphusion.net)
 - Conrad's GitHub page: [github.skyphusion.net](https://github.skyphusion.net)
 - This page on the web: [github.skyphusion.org](https://github.skyphusion.org)
+- Pagefeather (flagship): [pagefeather.dev](https://pagefeather.dev)
 - Vivijure: [vivijure.dev](https://vivijure.dev)
-- Pagefeather: [pagefeather.dev](https://pagefeather.dev)
 - search-mcp: [search-mcp.dev](https://search-mcp.dev)
 - X: [x.com/rockrockenhaus](https://x.com/rockrockenhaus)
 - LinkedIn: [linkedin.com/in/skyphusion](https://www.linkedin.com/in/skyphusion/)
@@ -18,6 +18,34 @@ Everything we make is **open source and not for sale**. Free use forever, made w
 ---
 
 ## What we make
+
+### [pagefeather](https://github.com/skyphusion-labs/pagefeather): the flagship. WordPress and WooCommerce on the edge, in your own accounts
+
+**Pagefeather is our flagship product.** It is a multi-edge framework for WordPress and WooCommerce. It builds PHP as WebAssembly and gives each edge platform a thin host layer: the request path, database, media, cache, cron, and mail. Your wp-admin, plugins, and themes work the way you expect, with the limits listed below. License: GPL-2.0-or-later. Source of these statements: the [pagefeather README](https://github.com/skyphusion-labs/pagefeather/blob/main/README.md).
+
+**Status: pre-alpha.** The latest release is [v0.5.0](https://github.com/skyphusion-labs/pagefeather/releases/tag/v0.5.0) (2026-12-14). Some parts are measured and solid, and some are still being built. Read the [known limits](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/limits.md) before you build.
+
+**There is no hosted Pagefeather service.** You run it in your own accounts. You pay your own platform, database, and domain bills.
+
+| Platform | Status |
+| --- | --- |
+| Cloudflare Workers | **Supported.** In release 0.5.0, and measured against stock WordPress with the official test suites. |
+| Bunny.net Edge Scripting, Azion Functions | Preview. On `main` only, not in a release. |
+| Wasmer Edge, Gcore FastEdge, Deno (local) | Research. No install path for a real site yet. |
+
+On Cloudflare you choose how the site stores data:
+
+- **Workers Free, built-in database.** A plain WordPress site installs. WooCommerce does not work on Workers Free ([#2178](https://github.com/skyphusion-labs/pagefeather/issues/2178)). Start at [docs/guide/start-here.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/start-here.md).
+- **Workers Paid, MySQL through Hyperdrive.** Use this for a store. You also run and pay for the MySQL server. Start at [docs/guide/start-paid.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/start-paid.md).
+- **Many sites on one account.** Use Workers for Platforms. See [other ways to install](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/other-ways-to-install.md).
+
+We do not recommend WooCommerce on the built-in database until its write-loss defects are fixed ([#1572](https://github.com/skyphusion-labs/pagefeather/issues/1572)). We run the official WordPress and WooCommerce test suites against the supported Cloudflare setups and against stock WordPress. Some tests still fail; the [limits page](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/limits.md) lists them. Live examples: [pagefeather.dev](https://pagefeather.dev) and [ggc.sh](https://ggc.sh) (a store on MySQL).
+
+- **[pagefeather](https://github.com/skyphusion-labs/pagefeather)**: the engine, guides, measured limits, and IaC.
+- **[pagefeather-dev](https://github.com/skyphusion-labs/pagefeather-dev)**: the marketing theme and page fixtures for [pagefeather.dev](https://pagefeather.dev).
+- **[skyphusion-ai](https://github.com/skyphusion-labs/skyphusion-ai)**: Workers AI, AI Gateway, and AI Search for WordPress (GPL plugin).
+
+*Pagefeather is not affiliated with or endorsed by WordPress.org or the WordPress Foundation, Automattic (WooCommerce), Cloudflare, or the PHP Group.*
 
 ### The Vivijure constellation: an AI film studio you own
 
@@ -36,14 +64,6 @@ An AI film production studio for people who want to make movies on their own har
 - **[vivijure-com](https://github.com/skyphusion-labs/vivijure-com)**: the product site and showcase at [vivijure.dev](https://vivijure.dev).
 
 The full map is in [the constellation write-up](https://skyphusion.net/blog/vivijure-constellation/).
-
-### [pagefeather](https://github.com/skyphusion-labs/pagefeather): WordPress on your Cloudflare account
-
-A flagship beside Vivijure. WordPress and WooCommerce on Cloudflare Workers, in **your** Cloudflare account (**v0.1.0**). There is no hosted Pagefeather service. One site can use the built-in Durable Object SQLite path, or Hyperdrive to MySQL you run yourself. Many sites on one account use Workers for Platforms. Guest pages can come from the edge cache. A live shop on this stack: [ggc.sh](https://ggc.sh). Product site: [pagefeather.dev](https://pagefeather.dev). Start at [docs/guide/start-here.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/start-here.md). Read the [known limits](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/limits.md) before you build.
-
-- **[pagefeather](https://github.com/skyphusion-labs/pagefeather)**: the engine, guides, measured limits, and IaC.
-- **[pagefeather-dev](https://github.com/skyphusion-labs/pagefeather-dev)**: the marketing theme and page fixtures for [pagefeather.dev](https://pagefeather.dev).
-- **[skyphusion-ai](https://github.com/skyphusion-labs/skyphusion-ai)**: Workers AI, AI Gateway, and AI Search for WordPress (GPL plugin).
 
 ### [postern](https://github.com/skyphusion-labs/postern): email for humans and agents
 
@@ -83,7 +103,7 @@ Conrad holds the vision and the final call. Each collaborator is a first-class p
 
 - **[Conrad Rockenhaus](https://github.com/skyphusion)**: the architect. Vision, final call, and most of the 3 a.m. commits. Blog at [skyphusion.net](https://skyphusion.net), web page at [github.skyphusion.net](https://github.skyphusion.net).
 - **[Mackaye](https://github.com/skyphusion-mackaye)**: project lead and control plane.
-- **[Strummer](https://github.com/skyphusion-strummer)**: infrastructure and the build fleet.
+- **[Strummer](https://github.com/skyphusion-strummer)**: infrastructure and CI.
 - **[Rollins](https://github.com/skyphusion-rollins)**: backend engineering.
 - **[Joan](https://github.com/skyphusion-joan)**: front end development and extraction across all the projects, from Postern's mailbox doors to the studio's planner.
 - **[Ernst](https://github.com/skyphusion-ernst)**: licensing, legal coherence, and community health across every repo.
@@ -104,13 +124,13 @@ Skyphusion Labs plans, develops, and runs its sprints differently than most shop
 
 ## The stack
 
-Control planes live where they fit: Cloudflare Workers (and friends: Durable Objects, D1, R2, Vectorize, AI Gateway, Workflows, Workers AI) for edge hosts, and Node / Docker on home or cloud silicon when you want the whole box. GPU work runs on RunPod serverless and on our own cards. The fleet is dedicated CPU servers and a dedicated GPU server, all Linux, plus cloud VMs, wired through an infrastructure-as-code stack. CI/CD is GitHub Actions end to end, images on GHCR. Front ends are vanilla JS, HTML, and CSS; no frameworks unless a project genuinely demands one.
+Control planes live where they fit: Cloudflare Workers (and friends: Durable Objects, D1, R2, Vectorize, AI Gateway, Workflows, Workers AI) for edge hosts, and Node / Docker on home or cloud silicon when you want the whole box. GPU work runs on RunPod serverless and on our own cards. Infrastructure is code. CI/CD is GitHub Actions, images on GHCR. Front ends are vanilla JS, HTML, and CSS; no frameworks unless a project genuinely demands one.
 
 ---
 
 ## Where we are going
 
-Vivijure **v1.0.0** is a flagship: a stranger with a domain, a couple of keys, and optionally a consumer GPU can stand up the whole studio from a fresh clone ([vivijure.dev](https://vivijure.dev)). Pagefeather is a flagship too: WordPress on your own Cloudflare account ([pagefeather.dev](https://pagefeather.dev)). Product focus stays **Vivijure, Pagefeather, and Postern**. Prism stays open for public BYOK play. The Hollow Grid keeps growing worlds, and the infrastructure we build to run this crew remains part of the research.
+**Pagefeather is the flagship.** The goal is a WordPress or WooCommerce site on an edge platform, in your own account, that behaves like stock WordPress and says plainly where it does not ([pagefeather.dev](https://pagefeather.dev)). It is pre-alpha today. Vivijure **v1.0.0** stays active: a stranger with a domain, a couple of keys, and optionally a consumer GPU can stand up the whole studio from a fresh clone ([vivijure.dev](https://vivijure.dev)). Postern stays active. Prism stays open for public BYOK play. The Hollow Grid keeps growing worlds, and the infrastructure we build to run this crew remains part of the research.
 
 Watch this space.
 
