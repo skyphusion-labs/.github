@@ -30,12 +30,14 @@ THRESHOLD. rule.security_severity_level medium, high or critical is at; low is n
 no such level, rule.severity error or warning is at; note or none is not. Any other value,
 or both null, is AT threshold (TM 3.3): unknown fails closed.
 
-PAGING. Both ALERT reads and the judged-ref ANALYSES read are always complete, all pages
-(a short read of the judged ref would be a pass path). The MAIN ANALYSES read stops as soon
-as every in-scope language has a row under KEY: a found row cannot be un-found by a later
-page, and main gains rows with every merge, so a full read would reach MAX_PAGES and lock
-the repo (ernst B1). If a language is still missing when pages run out, that is
-E_MAIN_NO_ANALYSIS; if the cap is hit first, E_PAGES. A failed page before the stop is E_HTTP.
+PAGING. Both ALERT reads are always complete, all pages (a short alert read is a pass path).
+The two ANALYSES reads stop as soon as every in-scope language has a matching row: a found
+row cannot be un-found by a later page, and main gains rows with every merge, so a full read
+would reach MAX_PAGES and lock the repo (ernst B1, S6). The main read matches a row under KEY;
+the judged-ref read matches ref exact, commit_sha equal, tool CodeQL, empty error. On a push,
+schedule or dispatch on main the judged ref IS main, so S6 applies there too. If a language is
+still missing when pages run out, that is E_NO_ANALYSIS or E_MAIN_NO_ANALYSIS; if the cap is
+hit first, E_PAGES. A failed page before the stop is E_HTTP.
 
 BASELINE_LAG (informational). When the base sha is known (CMG_BASE_SHA: the pull request
 base, or the merge group base) and main's newest analysis of a category is for another
@@ -303,8 +305,10 @@ def human_dismissed(a):
 def judge(cfg, token, api):
     repo, ref, sha, key = cfg["repo"], cfg["ref"], cfg["sha"], cfg["key"]
     base = f"/repos/{repo}/code-scanning"
-    judged = get_all(api, f"{base}/analyses?ref={q(ref)}&tool_name=CodeQL&per_page=100", token, "analyses")
-    check_analysis_rows(judged, "analyses", False)
+    judged = get_until(
+        api, f"{base}/analyses?ref={q(ref)}&tool_name=CodeQL&per_page=100", token, "analyses",
+        lambda page: check_analysis_rows(page, "analyses", False),
+        lambda rows: all(judged_has(rows, ref, sha, lg) for lg in cfg["langs"]))
     main_an = get_until(
         api, f"{base}/analyses?ref={q(MAIN_REF)}&tool_name=CodeQL&per_page=100", token, "main analyses",
         lambda page: check_analysis_rows(page, "main analyses", True),
