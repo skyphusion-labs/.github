@@ -240,12 +240,12 @@ def social_preview_svg(
 
 def x_banner_svg() -> str:
     projects = [
+        "pagefeather",
         "vivijure",
         "postern",
         "prism",
         "the-hollow-grid",
         "common-thread",
-        "slate",
     ]
     chips = "\n".join(
         f"""<g transform="translate({80 + i * 230}, 380)">
@@ -294,7 +294,7 @@ def x_banner_svg() -> str:
   </g>
 
   <text x="72" y="210" font-family="JetBrains Mono" font-size="54" font-weight="700" fill="#e8edf5">We build things you can keep.</text>
-  <text x="72" y="270" font-family="DM Sans 9pt" font-size="26" fill="#8fa3be">Free AGPL open source. Not for sale. Developed in the open.</text>
+  <text x="72" y="270" font-family="DM Sans 9pt" font-size="26" fill="#8fa3be">Open source you run yourself. Not for sale. Developed in the open.</text>
 
   {chips}
 
@@ -302,7 +302,7 @@ def x_banner_svg() -> str:
     {MOTIFS["org"]}
   </g>
 
-  <text x="1428" y="468" text-anchor="end" font-family="JetBrains Mono" font-size="18" letter-spacing="2" fill="#4a5d78">@skyphusion · skyphusion.org</text>
+  <text x="1428" y="468" text-anchor="end" font-family="JetBrains Mono" font-size="18" letter-spacing="2" fill="#4a5d78">@rockrockenhaus · skyphusion.org</text>
 </svg>"""
 
 

@@ -1,6 +1,6 @@
 # Skyphusion Labs brand assets
 
-Social preview images for GitHub repo sharing and the @skyphusion X profile banner.
+Social preview images for GitHub repo sharing and the @rockrockenhaus X profile banner.
 
 ## Layout
 
