@@ -1,0 +1,51 @@
+name: codeql-merge-gate
+description: >-
+  Org-wide CodeQL merge gate (fleet-chezmoi#2921, TM-MQ1219 D1). Reads the CodeQL
+  analyses and alerts of the exact commit being judged (github.sha on github.ref) and
+  fails when an analysis is missing or stale, the analyze job did not succeed, or the
+  ref carries an open alert that main does not, or a dismissal by a non-human.
+
+# The runner downloads this action at the LITERAL sha the reusable workflow pins, so
+# the script that runs is that sha's copy, never the calling PR's tree, and no
+# checkout step is involved. Callers do not use this action directly; they call
+# codeql-merge-gate-reusable.yml, which pins it.
+#
+# Every input reaches the script through env, never through ${{ }} inside run:,
+# so an input value cannot become shell code (SM-08).
+inputs:
+  languages:
+    description: "comma list, each one of: actions c-cpp csharp go java-kotlin javascript-typescript python ruby rust swift"
+    required: true
+  needs-result:
+    description: "needs.<analyze job>.result of the caller; anything but success is red"
+    required: true
+  analysis-job:
+    description: "the id of the caller's analyze job (part of the analysis key)"
+    required: false
+    default: analyze
+  token:
+    description: "token with security-events: read"
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    # Exit 0 PASS, 1 FINDING, 2 COULD NOT MEASURE. 1 and 2 are red.
+    - name: codeql-merge-gate
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        CMG_REPO: ${{ github.repository }}
+        CMG_EVENT: ${{ github.event_name }}
+        CMG_REF: ${{ github.ref }}
+        CMG_SHA: ${{ github.sha }}
+        CMG_PR: ${{ github.event.pull_request.number }}
+        CMG_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        CMG_WORKFLOW_REF: ${{ github.workflow_ref }}
+        CMG_JOB: ${{ inputs.analysis-job }}
+        CMG_LANGUAGES: ${{ inputs.languages }}
+        CMG_NEEDS: ${{ inputs.needs-result }}
+      run: |
+        set -euo pipefail
+        python3 -I "$GITHUB_ACTION_PATH/codeql-merge-gate.py"

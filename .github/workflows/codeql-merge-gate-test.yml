@@ -1,0 +1,147 @@
+name: codeql-merge-gate-test
+
+# fleet-chezmoi#2921 (TM-MQ1219 delta D1). Hermetic self-test of the org-wide CodeQL merge
+# gate (.github/actions/codeql-merge-gate/codeql-merge-gate.py) against a local fixture API,
+# plus the shape of the reusable workflow and the action. No token.
+# Two jobs, both in this one file:
+#   codeql-merge-gate-test     the suite (green, finding and could-not-measure cases in
+#                              one run), a wiring smoke of action.yml, and a floor that
+#                              proves the suite RAN to completion.
+#   codeql-merge-gate-mutants  breaks one guard at a time in a copy of the script and
+#                              requires the suite to go red for each one. Mutants run
+#                              here and never on a laptop. The `always()` mutant lives in
+#                              each caller and is covered by the E_NEEDS cases plus the
+#                              rollout guard; see codeql-merge-gate-mutants.sh.
+#
+# Not yet a required context on this repo. Requiring it in repo ruleset 19788249 is the
+# lead's step after this lands.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+jobs:
+  codeql-merge-gate-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: syntax-check the script and its suites
+        run: |
+          set -euo pipefail
+          python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
+            .github/actions/codeql-merge-gate/codeql-merge-gate.py
+          python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
+            .github/scripts/tests/codeql-merge-gate-fixtures.py
+          bash -n .github/scripts/tests/codeql-merge-gate.test.sh
+          bash -n .github/scripts/tests/codeql-merge-gate-mutants.sh
+
+      - name: self-test the codeql-merge-gate script and its workflow shape
+        run: |
+          set -euo pipefail
+          bash .github/scripts/tests/codeql-merge-gate.test.sh \
+            | tee "$RUNNER_TEMP/codeql-merge-gate.out"
+
+      # Wiring smoke for action.yml itself: the composite must reach the script and pass
+      # its exit status through. Both inputs are refused before any API call, so both
+      # cases must FAIL; an action that swallowed the exit code, or never ran the script,
+      # would report success here.
+      - name: smoke -- an empty language list must fail
+        id: smoke_lang
+        continue-on-error: true
+        uses: ./.github/actions/codeql-merge-gate
+        with:
+          languages: ""
+          needs-result: success
+
+      - name: smoke -- a failed analyze job must fail
+        id: smoke_needs
+        continue-on-error: true
+        uses: ./.github/actions/codeql-merge-gate
+        with:
+          languages: go
+          needs-result: failure
+
+      - name: smoke -- both refusals reached the caller
+        env:
+          LANG_OUT: ${{ steps.smoke_lang.outcome }}
+          NEEDS_OUT: ${{ steps.smoke_needs.outcome }}
+        run: |
+          set -euo pipefail
+          echo "empty-languages outcome=$LANG_OUT failed-needs outcome=$NEEDS_OUT"
+          [ "$LANG_OUT" = failure ] && [ "$NEEDS_OUT" = failure ]
+
+      - name: floor -- prove the suite RAN
+        if: always()
+        run: |
+          set -euo pipefail
+          f="$RUNNER_TEMP/codeql-merge-gate.out"
+          if [ ! -s "$f" ]; then
+            echo "::error::the codeql-merge-gate suite produced NO output. Silence is not a pass."
+            exit 1
+          fi
+          if ! grep -qE '^cases_run=[0-9]+ ' "$f"; then
+            echo "::error::the suite emitted no case count."
+            exit 1
+          fi
+          if ! grep -q '^assertions=' "$f"; then
+            echo "::error::the suite emitted no assertion count."
+            exit 1
+          fi
+          if ! grep -q 'codeql-merge-gate self-test: OK' "$f"; then
+            echo "::error::the suite did not print its completion line, so it did not finish."
+            exit 1
+          fi
+          echo "floor OK: the codeql-merge-gate suite ran to completion."
+          grep -E '^(cases_run|assertions)=' "$f" || true
+
+  codeql-merge-gate-mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: every mutant must turn the suite red
+        run: |
+          set -euo pipefail
+          bash .github/scripts/tests/codeql-merge-gate-mutants.sh \
+            | tee "$RUNNER_TEMP/codeql-merge-gate-mutants.out"
+
+      - name: floor -- prove the mutants RAN and all were killed
+        if: always()
+        run: |
+          set -euo pipefail
+          f="$RUNNER_TEMP/codeql-merge-gate-mutants.out"
+          if [ ! -s "$f" ]; then
+            echo "::error::the mutant run produced NO output. Silence is not a pass."
+            exit 1
+          fi
+          if ! grep -q '^control: the unmutated copy passes the suite' "$f"; then
+            echo "::error::the control run did not pass, so no mutant result counts."
+            exit 1
+          fi
+          if ! grep -qE '^mutants=[0-9]+ killed=[0-9]+ stayed_green=0$' "$f"; then
+            echo "::error::the mutant tally is missing or shows a mutant that stayed green."
+            exit 1
+          fi
+          total="$(sed -n 's/^mutants=\([0-9]*\) .*/\1/p' "$f")"
+          killed="$(sed -n 's/^mutants=[0-9]* killed=\([0-9]*\) .*/\1/p' "$f")"
+          if [ "${total:-0}" != 27 ] || [ "$total" != "$killed" ]; then
+            echo "::error::expected exactly 27 mutants all killed; total=$total killed=$killed."
+            exit 1
+          fi
+          if ! grep -q 'codeql-merge-gate mutants: OK' "$f"; then
+            echo "::error::the mutant run did not print its completion line."
+            exit 1
+          fi
+          echo "floor OK: $killed of $total mutants killed."

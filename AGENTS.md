@@ -20,6 +20,8 @@ Workflows live in `.github/workflows/`. This tree has no job whose name is `ci`.
 
 The approval gate is `.github/actions/approval-at-head/`. Callers pin that action by a full commit SHA. A change on `main` does nothing until those callers pin the new SHA. The gate passes only after an approval lands on the current pull request head. The test is `bash .github/scripts/tests/approval-at-head.test.sh`. [`.github/workflows/approval-at-head-test.yml`](.github/workflows/approval-at-head-test.yml) runs it. The test needs no token.
 
+The CodeQL merge gate is `.github/actions/codeql-merge-gate/`. Callers use `.github/workflows/codeql-merge-gate-reusable.yml`, which pins the action by a full commit SHA. It exists because the `code_scanning` ruleset rule does not apply to merge queue groups. The test is `bash .github/scripts/tests/codeql-merge-gate.test.sh`. [`.github/workflows/codeql-merge-gate-test.yml`](.github/workflows/codeql-merge-gate-test.yml) runs it, and runs the mutant script, which runs in CI only. The test needs no token.
+
 `main` takes changes through a pull request. Do not force-push `main`.
 
 ## Brand commands
