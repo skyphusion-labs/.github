@@ -48,4 +48,4 @@ runs:
         CMG_NEEDS: ${{ inputs.needs-result }}
       run: |
         set -euo pipefail
-        python3 "$GITHUB_ACTION_PATH/codeql-merge-gate.py"
+        python3 -I "$GITHUB_ACTION_PATH/codeql-merge-gate.py"

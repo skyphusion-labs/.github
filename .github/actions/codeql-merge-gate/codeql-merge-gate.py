@@ -30,9 +30,16 @@ THRESHOLD. rule.security_severity_level medium, high or critical is at; low is n
 no such level, rule.severity error or warning is at; note or none is not. Any other value,
 or both null, is AT threshold (TM 3.3): unknown fails closed.
 
+PAGING. Both ALERT reads and the judged-ref ANALYSES read are always complete, all pages
+(a short read of the judged ref would be a pass path). The MAIN ANALYSES read stops as soon
+as every in-scope language has a row under KEY: a found row cannot be un-found by a later
+page, and main gains rows with every merge, so a full read would reach MAX_PAGES and lock
+the repo (ernst B1). If a language is still missing when pages run out, that is
+E_MAIN_NO_ANALYSIS; if the cap is hit first, E_PAGES. A failed page before the stop is E_HTTP.
+
 BASELINE_LAG (informational). When the base sha is known (CMG_BASE_SHA: the pull request
 base, or the merge group base) and main's newest analysis of a category is for another
-commit, the category is listed. It never changes the verdict. With no base sha the
+commit among the rows read (newest seen), the category is listed. It never changes the verdict. With no base sha the
 measurement is skipped and the event says so.
 
 EXIT. 0 PASS, 1 FINDING, 2 COULD NOT MEASURE. Both 1 and 2 turn the required check red.
@@ -46,7 +53,9 @@ INPUTS reach this script through env only (SM-08): CMG_REPO CMG_EVENT CMG_REF CM
 CMG_PR CMG_BASE_SHA CMG_LANGUAGES CMG_NEEDS CMG_WORKFLOW_REF CMG_JOB, GH_TOKEN (read:
 security-events), GITHUB_API_URL (default https://api.github.com).
 
-LIMITS. A fork pull request's token may not read code scanning; that is E_HTTP, red,
+LIMITS. The baseline ref is the literal refs/heads/main. A repository whose default branch is
+named otherwise reads no main analysis and is E_MAIN_NO_ANALYSIS. HTTP redirects are refused
+(E_HTTP) so the token never leaves the API origin. A fork pull request's token may not read code scanning; that is E_HTTP, red,
 never neutral (TM 2.6). The gate trusts the analyses the caller workflow uploaded; the
 judged commit carries its own workflow file, and review of .github/workflows/** is the
 control for that (TM 1.1 residual).
@@ -76,6 +85,16 @@ PUSH_LIKE = {"push", "workflow_dispatch", "schedule"}
 STATES = {"open", "dismissed", "fixed"}
 MAX_PAGES = 50
 MAIN_REF = "refs/heads/main"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A 3xx is an error, never followed: the token must not travel to another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
 
 
 class Refusal(Exception):
@@ -147,7 +166,7 @@ def fetch(url, token, what):
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with OPENER.open(req, timeout=30) as resp:
             body = resp.read()
             link = resp.headers.get("Link", "") or ""
     except urllib.error.HTTPError as exc:
@@ -162,11 +181,11 @@ def fetch(url, token, what):
     return data, (m.group(1) if m else None)
 
 
-def get_all(api, path, token, what):
-    """Every page of a list endpoint. A page that is not a JSON array, a failed page, a
+def iter_pages(api, path, token, what):
+    """Yield each page of a list endpoint. A page that is not a JSON array, a failed page, a
     Link that leaves the API origin or repeats, and more than MAX_PAGES pages are all red."""
     origin = urllib.parse.urlsplit(api)[:2]
-    url, seen, items, pages = api + path, set(), [], 0
+    url, seen, pages = api + path, set(), 0
     while url:
         pages += 1
         if pages > MAX_PAGES:
@@ -177,10 +196,28 @@ def get_all(api, path, token, what):
         data, nxt = fetch(url, token, f"{what} page {pages}")
         if not isinstance(data, list):
             raise Refusal("E_SHAPE", f"{what} page {pages}: not a JSON array")
-        items.extend(data)
         if nxt and urllib.parse.urlsplit(nxt)[:2] != origin:
             raise Refusal("E_PAGES", f"{what}: a Link target left the API origin")
+        yield data
         url = nxt
+
+
+def get_all(api, path, token, what):
+    """Every page, to the end."""
+    items = []
+    for page in iter_pages(api, path, token, what):
+        items.extend(page)
+    return items
+
+
+def get_until(api, path, token, what, check, done):
+    """Pages until done(rows so far) is true; each page is shape-checked as it is read."""
+    items = []
+    for page in iter_pages(api, path, token, what):
+        check(page)
+        items.extend(page)
+        if done(items):
+            break
     return items
 
 
@@ -267,9 +304,11 @@ def judge(cfg, token, api):
     repo, ref, sha, key = cfg["repo"], cfg["ref"], cfg["sha"], cfg["key"]
     base = f"/repos/{repo}/code-scanning"
     judged = get_all(api, f"{base}/analyses?ref={q(ref)}&tool_name=CodeQL&per_page=100", token, "analyses")
-    main_an = get_all(api, f"{base}/analyses?ref={q(MAIN_REF)}&tool_name=CodeQL&per_page=100", token, "main analyses")
     check_analysis_rows(judged, "analyses", False)
-    check_analysis_rows(main_an, "main analyses", True)
+    main_an = get_until(
+        api, f"{base}/analyses?ref={q(MAIN_REF)}&tool_name=CodeQL&per_page=100", token, "main analyses",
+        lambda page: check_analysis_rows(page, "main analyses", True),
+        lambda rows: all(main_rows_for(rows, key, lg) for lg in cfg["langs"]))
     missing = [lg for lg in cfg["langs"] if not judged_has(judged, ref, sha, lg)]
     if missing:
         raise Refusal("E_NO_ANALYSIS", "no clean analysis of this commit for: " + ",".join(missing))
