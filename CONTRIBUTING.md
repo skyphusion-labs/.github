@@ -57,6 +57,16 @@ to amend with `git commit --amend -s` (or `git rebase --signoff` for a series) b
 - The default branch is protected and changes land by review. Open the PR, keep it focused, and
   tag the maintainer.
 
+### Merging
+
+- `main` merges through a GitHub merge queue (squash). When your PR is approved and green,
+  use "Merge when ready" (add it to the queue).
+- Do not rebase or update an approved PR just to bring it up to date. The queue tests it on
+  the latest `main`.
+- The required checks (`coverage` and `approval-at-head-test`) run twice: on the PR, and on the queue's merge
+  group. If a merge group fails, it leaves the queue and `main` does not change.
+- An approval is required at the PR's head. A push after approval needs a new approval.
+
 ## Code of conduct
 
 Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md). Be decent to each other.
