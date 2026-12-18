@@ -1,37 +1,67 @@
 name: approval-at-head-reusable
 
-# fleet-chezmoi#2386. ORG-WIDE REUSABLE: the approval-at-head gate. Callers pin it
-# by FULL sha, from a workflow named approval-at-head.yml on pull_request
-# [opened, reopened, synchronize] ONLY:
+# fleet-chezmoi#2386, .github#77 (TM-MQ1219, fleet-chezmoi#2897). ORG-WIDE REUSABLE: the
+# approval-at-head gate. Callers pin it by FULL sha, from a workflow named
+# approval-at-head.yml, with ONE caller job:
 #
+#   on:
+#     pull_request:
+#       types: [opened, reopened, synchronize]
+#     merge_group:
+#       types: [checks_requested]
 #   jobs:
 #     approval-at-head:
 #       uses: skyphusion-labs/.github/.github/workflows/approval-at-head-reusable.yml@<sha>
-#       with:
+#       with:                      # pull_request callers may pass these; merge_group omits them
 #         pr_number: ${{ github.event.pull_request.number }}
 #         head_sha: ${{ github.event.pull_request.head.sha }}
 #
-# The required context is then exactly `approval-at-head / gate` (caller job id /
-# this job name). A review re-runs that run through
-# approval-at-head-retrigger-reusable.yml; it must never judge in a second suite,
-# because a red run in one suite blocks the merge whatever another suite says
-# (measured, fleet-chezmoi#2626).
+# The caller job is NOT gated by an `if:`, and this file has exactly ONE job, `gate`,
+# with no `needs:` and no job-level `if:`. A skipped required check counts as a pass, so
+# a refusal must be a RED `gate`, never a skipped one (N1). The required context is
+# `approval-at-head / gate` (caller job id / called job name). A review re-runs that run
+# through approval-at-head-retrigger-reusable.yml; it must never judge in a second suite,
+# because a red run in one suite blocks the merge whatever another suite says (measured,
+# fleet-chezmoi#2626).
+#
+# WHICH EVENT, WHICH SOURCE (N2). `github.event` inside a called workflow is the
+# CALLER's event. The event name must be pull_request or merge_group; anything else is a
+# refusal.
+#   pull_request: the PR and head are github.event.pull_request.number and .head.sha. An
+#     input that is present and differs from them is a refusal. An absent input is fine
+#     because the event is the source.
+#   merge_group: the queue ref is refs/heads/gh-readonly-queue/<base>/pr-<N>-<sha>. The
+#     sha in that name is NOT the PR head (measured, pagefeather#1083: it is the commit
+#     the entry is built on, main or the entry ahead). So only N is read, from
+#     github.event.merge_group.head_ref through env, matched whole. The PR is then read
+#     from the API and must be open with a 40 hex head, and that head is what is judged.
+#     Inputs are not read on this path. Neither the ref sha nor merge_group.head_sha is
+#     judged or used as a gate: with squash the PR head is not an ancestor of the group
+#     commit. Safety is: GitHub enqueues only when review rules are met, a push to a
+#     queued PR removes it, and this gate re-judges the approval at the PR's CURRENT head.
+# A refusal prints fixed text and a code (E_*), never the ref (SM-11).
 #
 # THE JUDGE is the composite action .github/actions/approval-at-head, pinned below
 # at a LITERAL sha on main. The runner downloads it at that sha; there is no
 # checkout, so no PR can edit the script that judges it. Re-pinning the action is
 # a reviewed change to the judge, and callers then re-pin this file.
+#
+# The route, pr-path, parse and verify blocks are cut out and run by
+# .github/scripts/tests/approval-at-head-reusable.test.sh (the markers are the
+# contract); keep their shape.
 on:
   workflow_call:
     inputs:
       pr_number:
-        description: "the pull request number"
-        required: true
+        description: "pull_request callers only: the PR number; must equal the event's if present"
+        required: false
         type: number
+        default: 0
       head_sha:
-        description: "the FULL 40-char head sha the event was raised for"
-        required: true
+        description: "pull_request callers only: the FULL 40-char head sha; must equal the event's if present"
+        required: false
         type: string
+        default: ""
 
 permissions:
   contents: read
@@ -48,10 +78,88 @@ jobs:
       pull-requests: read
       actions: read
     steps:
+      - name: route by event
+        id: route
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # route-begin (the reusable test runs this block)
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            pull_request | merge_group)
+              echo "path=$EVENT_NAME" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::approval-at-head refused: E_EVENT (not a pull_request or merge_group event)"
+              exit 1
+              ;;
+          esac
+          # route-end
+      - name: pull_request, take the PR and head from the event
+        id: prpath
+        if: steps.route.outputs.path == 'pull_request'
+        env:
+          EV_PR: ${{ github.event.pull_request.number }}
+          EV_SHA: ${{ github.event.pull_request.head.sha }}
+          IN_PR: ${{ inputs.pr_number }}
+          IN_SHA: ${{ inputs.head_sha }}
+        run: |
+          # prpath-begin (the reusable test runs this block)
+          set -euo pipefail
+          refuse() { echo "::error::approval-at-head refused: $1 ($2)"; exit 1; }
+          num='^[1-9][0-9]{0,8}$'
+          sha40='^[0-9a-f]{40}$'
+          [[ "$EV_PR" =~ $num ]] || refuse E_PR_NUM "the event PR number is not a plain number"
+          [[ "$EV_SHA" =~ $sha40 ]] || refuse E_HEAD "the event head is not 40 hex"
+          if [ -n "$IN_PR" ] && [ "$IN_PR" != "0" ] && [ "$IN_PR" != "$EV_PR" ]; then
+            refuse E_INPUT_PR "the pr_number input differs from the event"
+          fi
+          if [ -n "$IN_SHA" ] && [ "$IN_SHA" != "$EV_SHA" ]; then
+            refuse E_INPUT_SHA "the head_sha input differs from the event"
+          fi
+          echo "pr=$EV_PR" >> "$GITHUB_OUTPUT"
+          echo "sha=$EV_SHA" >> "$GITHUB_OUTPUT"
+          # prpath-end
+      - name: merge_group, read the PR number from the queue branch
+        id: parse
+        if: steps.route.outputs.path == 'merge_group'
+        env:
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+        run: |
+          # parse-begin (the reusable test runs this block)
+          set -euo pipefail
+          re='^refs/heads/gh-readonly-queue/.+/pr-([1-9][0-9]{0,8})-[0-9a-f]{40}$'
+          if [[ ! "$HEAD_REF" =~ $re ]]; then
+            echo "::error::approval-at-head refused: E_REF (the merge group ref is not a queue ref)"
+            exit 1
+          fi
+          echo "pr=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          # parse-end
+      - name: merge_group, the PR is open; read its head
+        id: verify
+        if: steps.route.outputs.path == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ steps.parse.outputs.pr }}
+        run: |
+          # verify-begin (the reusable test runs this block with a stub gh)
+          set -euo pipefail
+          refuse() { echo "::error::approval-at-head refused: $1 ($2)"; exit 1; }
+          sha40='^[0-9a-f]{40}$'
+          pull=$(gh api "repos/$REPO/pulls/$PR" --jq '(if .merged then "merged" else .state end) + " " + .head.sha') \
+            || refuse E_API "the pull request could not be read"
+          state="${pull%% *}"
+          head="${pull#* }"
+          [ "$state" = "open" ] || refuse E_PR_STATE "PR $PR is not open"
+          [[ "$head" =~ $sha40 ]] || refuse E_HEAD "the PR head is not 40 hex"
+          echo "sha=$head" >> "$GITHUB_OUTPUT"
+          echo "PR $PR is open at $head; the approval is judged at that head"
+          # verify-end
       # Exit 0 PASS, 1 FINDING, 2 COULD NOT MEASURE. Both 1 and 2 are red.
       - name: an approval exists after the remote first saw the head
         uses: skyphusion-labs/.github/.github/actions/approval-at-head@e4223a9c244ee772957f792fe513faf8d623e4d2 # .github#60
         with:
           mode: judge
-          pr-number: ${{ inputs.pr_number }}
-          head-sha: ${{ inputs.head_sha }}
+          pr-number: ${{ steps.parse.outputs.pr || steps.prpath.outputs.pr }}
+          head-sha: ${{ steps.verify.outputs.sha || steps.prpath.outputs.sha }}
