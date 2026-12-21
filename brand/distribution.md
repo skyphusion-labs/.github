@@ -8,7 +8,7 @@ Create the [`@skyphusion` npm organization](https://www.npmjs.com/org/create) an
 
 | Package | Repo | Install | Published contents |
 | --- | --- | --- | --- |
-| [`pagefeather`](https://www.npmjs.com/package/pagefeather) (the flagship; unscoped, GPL-2.0-or-later) | [pagefeather](https://github.com/skyphusion-labs/pagefeather) | `npx pagefeather@<version> worker add --kind a` | The `pagefeather` CLI that installs a site in your own Cloudflare account. Latest 0.5.0 (pre-alpha). Published by the repo's `npm-publish.yml`. |
+| [`pagefeather`](https://www.npmjs.com/package/pagefeather) (the flagship; unscoped, GPL-2.0-or-later) | [pagefeather](https://github.com/skyphusion-labs/pagefeather) | `npx --yes pagefeather@0.7.2 site add my-blog --token-file ./my-blog.token` | The `pagefeather` CLI that installs a site in your own Cloudflare account. [Release 0.7.2](https://github.com/skyphusion-labs/pagefeather/releases/tag/v0.7.2) (pre-alpha). Published by the repo's `npm-publish.yml`. |
 | [`@skyphusion/search-mcp`](https://www.npmjs.com/package/@skyphusion/search-mcp) | [search-mcp](https://github.com/skyphusion-labs/search-mcp) | `npm install @skyphusion/search-mcp` | Corpus sync CLIs (`search-mcp-sync`, `search-mcp-sync-run`), ask-widget assets |
 | [`@skyphusion/hollow-grid-bot`](https://www.npmjs.com/package/@skyphusion/hollow-grid-bot) | [mud-bots](https://github.com/skyphusion-labs/mud-bots) | `npm install @skyphusion/hollow-grid-bot` | Hollow Grid AI player (`hollow-grid-bot` bin) |
 | [`@skyphusion/sidvicious-exe`](https://www.npmjs.com/package/@skyphusion/sidvicious-exe) | [SidVicious_exe](https://github.com/skyphusion-labs/SidVicious_exe) | `npx @skyphusion/sidvicious-exe` | Discord roadie (`sidvicious` bin); search-worker stays deploy-from-git |

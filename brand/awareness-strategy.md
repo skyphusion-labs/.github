@@ -17,12 +17,12 @@ ban risk and is off the table.
 Pagefeather is the primary product for every channel below. Vivijure stays active and listed,
 below it. Copy rules for Pagefeather (each claim maps to the pagefeather README or docs on `main`):
 
-- **Status:** pre-alpha. Latest release v0.5.0. Never "stable", "GA", or "production-ready".
+- **Status:** pre-alpha. Latest release v0.7.2. Never "stable", "GA", or "production-ready".
 - **Platforms:** Cloudflare Workers is the only Supported platform. Bunny.net and Azion are Preview.
   Wasmer Edge, Gcore FastEdge, and local Deno are Research.
 - **No hosted service.** No sign-up, trial, or "managed" wording. You pay your own platform,
   database, and domain bills.
-- **Limits:** WooCommerce does not work on Workers Free (pagefeather#2178). Link
+- **Limits:** Use plain WordPress on Workers Free. A shell deployment activated WooCommerce with the [pack store](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/limits.md#woocommerce-on-workers-free-with-the-pack-store-3212), but memory resets can still lose writes ([#1572](https://github.com/skyphusion-labs/pagefeather/issues/1572)). Link
   `docs/guide/limits.md` next to any capability claim.
 - **Licence:** GPL-2.0-or-later. Say it. Do not write one blanket licence for the org.
 - **Marks:** name WordPress, WooCommerce, and Cloudflare only to describe compatibility. Carry the
