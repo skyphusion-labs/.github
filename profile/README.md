@@ -35,7 +35,7 @@ Everything we make is **open source and not for sale**. You may use it free unde
 
 On Cloudflare you choose how the site stores data:
 
-- **Workers Free, built-in database.** A plain WordPress site installs. WooCommerce does not work on Workers Free ([#2178](https://github.com/skyphusion-labs/pagefeather/issues/2178)). Start at [docs/guide/start-here.md](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/start-here.md).
+- **Workers Free, built-in database.** Use plain WordPress on Workers Free. A shell deployment activated WooCommerce with the [pack store](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/limits.md#woocommerce-on-workers-free-with-the-pack-store-3212), but memory resets can still lose writes ([#1572](https://github.com/skyphusion-labs/pagefeather/issues/1572)). Start at [docs/guide/start-here.md](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/start-here.md).
 - **Workers Paid, MySQL through Hyperdrive.** Use this for a store. You also run and pay for the MySQL server. Start at [docs/guide/start-paid.md](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/start-paid.md).
 - **Many sites on one account.** Use Workers for Platforms. See [other ways to install](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/other-ways-to-install.md).
 
