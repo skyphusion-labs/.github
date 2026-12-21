@@ -23,23 +23,23 @@ Everything we make is **open source and not for sale**. You may use it free unde
 
 **Pagefeather is our flagship product.** It is a multi-edge framework for WordPress and WooCommerce. It builds PHP as WebAssembly and gives each edge platform a thin host layer: the request path, database, media, cache, cron, and mail. Your wp-admin, plugins, and themes work the way you expect, with the limits listed below. License: GPL-2.0-or-later. Source of these statements: the [pagefeather README](https://github.com/skyphusion-labs/pagefeather/blob/main/README.md).
 
-**Status: pre-alpha.** The latest release is [v0.5.0](https://github.com/skyphusion-labs/pagefeather/releases/tag/v0.5.0) (2026-12-14). Some parts are measured and solid, and some are still being built. Read the [known limits](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/limits.md) before you build.
+**Status: pre-alpha.** The latest release is [v0.7.2](https://github.com/skyphusion-labs/pagefeather/releases/tag/v0.7.2) (2026-12-21). The CLI reports incomplete MySQL installs and checks Cloudflare Pages deployment history before deleting storage. A [SQLite restore can fail on the first import](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/limits.md#L262). Read the [known limits](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/limits.md) before you build.
 
 **There is no hosted Pagefeather service.** You run it in your own accounts. You pay your own platform, database, and domain bills.
 
 | Platform | Status |
 | --- | --- |
-| Cloudflare Workers | **Supported.** In release 0.5.0, and measured against stock WordPress with the official test suites. |
-| Bunny.net Edge Scripting, Azion Functions | Preview. On `main` only, not in a release. |
-| Wasmer Edge, Gcore FastEdge, Deno (local) | Research. No install path for a real site yet. |
+| Cloudflare Workers | **Supported.** The [test results](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/README.md#does-it-behave-like-real-wordpress) name the builds measured. Track the [full 0.7.2 round](https://github.com/skyphusion-labs/pagefeather/issues/3790) separately. |
+| Bunny.net Edge Scripting, Azion Functions | **Preview.** The 0.7.2 CLI can install a site with a trusted checkout. Azion also requires setup first. |
+| Wasmer Edge, Gcore FastEdge, Deno (local) | **Research.** Use disposable sites on Wasmer and FastEdge. Deno runs locally from a checkout only. |
 
 On Cloudflare you choose how the site stores data:
 
-- **Workers Free, built-in database.** A plain WordPress site installs. WooCommerce does not work on Workers Free ([#2178](https://github.com/skyphusion-labs/pagefeather/issues/2178)). Start at [docs/guide/start-here.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/start-here.md).
-- **Workers Paid, MySQL through Hyperdrive.** Use this for a store. You also run and pay for the MySQL server. Start at [docs/guide/start-paid.md](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/start-paid.md).
-- **Many sites on one account.** Use Workers for Platforms. See [other ways to install](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/other-ways-to-install.md).
+- **Workers Free, built-in database.** A plain WordPress site installs. WooCommerce does not work on Workers Free ([#2178](https://github.com/skyphusion-labs/pagefeather/issues/2178)). Start at [docs/guide/start-here.md](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/start-here.md).
+- **Workers Paid, MySQL through Hyperdrive.** Use this for a store. You also run and pay for the MySQL server. Start at [docs/guide/start-paid.md](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/start-paid.md).
+- **Many sites on one account.** Use Workers for Platforms. See [other ways to install](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/other-ways-to-install.md).
 
-We do not recommend WooCommerce on the built-in database until its write-loss defects are fixed ([#1572](https://github.com/skyphusion-labs/pagefeather/issues/1572)). We run the official WordPress and WooCommerce test suites against the supported Cloudflare setups and against stock WordPress. Some tests still fail; the [limits page](https://github.com/skyphusion-labs/pagefeather/blob/main/docs/guide/limits.md) lists them. Live examples: [pagefeather.dev](https://pagefeather.dev) and [ggc.sh](https://ggc.sh) (a store on MySQL).
+We do not recommend WooCommerce on the built-in database until its write-loss defects are fixed ([#1572](https://github.com/skyphusion-labs/pagefeather/issues/1572)). We run the official WordPress and WooCommerce test suites against the supported Cloudflare setups and against stock WordPress. Some tests still fail; the [limits page](https://github.com/skyphusion-labs/pagefeather/blob/v0.7.2/docs/guide/limits.md) lists them. Live examples: [pagefeather.dev](https://pagefeather.dev) and [ggc.sh](https://ggc.sh) (a store on MySQL).
 
 - **[pagefeather](https://github.com/skyphusion-labs/pagefeather)**: the engine, guides, measured limits, and IaC.
 - **[pagefeather-dev](https://github.com/skyphusion-labs/pagefeather-dev)**: the marketing theme and page fixtures for [pagefeather.dev](https://pagefeather.dev).

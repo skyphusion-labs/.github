@@ -17,7 +17,7 @@ ban risk and is off the table.
 Pagefeather is the primary product for every channel below. Vivijure stays active and listed,
 below it. Copy rules for Pagefeather (each claim maps to the pagefeather README or docs on `main`):
 
-- **Status:** pre-alpha. Latest release v0.5.0. Never "stable", "GA", or "production-ready".
+- **Status:** pre-alpha. Latest release v0.7.2. Never "stable", "GA", or "production-ready".
 - **Platforms:** Cloudflare Workers is the only Supported platform. Bunny.net and Azion are Preview.
   Wasmer Edge, Gcore FastEdge, and local Deno are Research.
 - **No hosted service.** No sign-up, trial, or "managed" wording. You pay your own platform,
